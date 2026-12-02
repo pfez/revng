@@ -456,6 +456,7 @@ branches:
             - dagify
             - inline-divergent-scopes
             - enforce-single-exit
+            - weave-dominators
             - materialize-trivial-goto
             - select-scope
             - inline-divergent-scopes

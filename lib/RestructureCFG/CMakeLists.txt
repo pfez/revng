@@ -17,7 +17,8 @@ revng_add_analyses_library_internal(
   RemoveIDSArtifactsPass.cpp
   ScopeGraphAlgorithms.cpp
   ScopeGraphLoggerPass.cpp
-  SelectScopePass.cpp)
+  SelectScopePass.cpp
+  Weaving.cpp)
 
 target_link_libraries(revngRestructureCFG revngScopeGraphUtils revngSupport
                       revngModel ${LLVM_LIBRARIES})

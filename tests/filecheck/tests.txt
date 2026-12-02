@@ -510,6 +510,8 @@ llvm-passes/type-shrinking-flags.ll
 llvm-passes/type-shrinking-ranges.ll
 llvm-passes/type-shrinking-widths.ll
 llvm-passes/type-shrinking.ll
+llvm-passes/weave-dominators.ll
+llvm-passes/weave-postdominators.ll
 model/drop-types/ArrayPropagation.yml
 model/drop-types/DropStructField.yml
 model/drop-types/DropViaPointer.yml
