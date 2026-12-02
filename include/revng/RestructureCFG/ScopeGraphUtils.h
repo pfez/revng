@@ -5,6 +5,7 @@
 //
 
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SetVector.h"
 
 #include "revng/ADT/Concepts.h"
 #include "revng/Model/FunctionTags.h"
@@ -89,3 +90,11 @@ void replaceSuccessors(llvm::Instruction *Terminator,
     Terminator->replaceSuccessorWith(Successor, NewTarget);
   }
 }
+
+/// Returns the successors of a block on the `ScopeGraph`
+llvm::SmallSetVector<llvm::BasicBlock *, 2>
+getScopeGraphSuccessors(llvm::BasicBlock *N);
+
+/// Returns the predecessors of a block on the `ScopeGraph`
+llvm::SmallSetVector<llvm::BasicBlock *, 2>
+getScopeGraphPredecessors(llvm::BasicBlock *N);
