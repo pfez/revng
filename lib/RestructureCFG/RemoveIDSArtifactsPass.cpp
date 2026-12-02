@@ -96,26 +96,6 @@ static BasicBlock *dispatch(SwitchInst *Switch, ConstantInt *Label) {
   return Case->getCaseSuccessor();
 }
 
-/// The one block of `F` with no `ScopeGraph` successors.
-///
-/// `enforce-single-exit` runs before this pass in the pipeline, so there is
-/// exactly one when the pass starts, and the pass keeps it that way.
-static BasicBlock *getSingleScopeGraphExit(Function &F) {
-  BasicBlock *Result = nullptr;
-
-  for (BasicBlock &BB : F) {
-    if (not getScopeGraphSuccessors(&BB).empty())
-      continue;
-
-    revng_assert(Result == nullptr,
-                 "the ScopeGraph has more than one exit on entry");
-    Result = &BB;
-  }
-
-  revng_assert(Result != nullptr, "the ScopeGraph has no exit");
-  return Result;
-}
-
 //===----------------------------- The matcher ----------------------------===//
 
 /// Returns the predecessor block that `Node` can be squashed into, or `nullptr`

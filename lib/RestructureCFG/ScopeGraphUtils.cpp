@@ -313,3 +313,19 @@ SmallSetVector<BasicBlock *, 2> getScopeGraphPredecessors(BasicBlock *N) {
 
   return Predecessors;
 }
+
+BasicBlock *getSingleScopeGraphExit(Function &F) {
+  BasicBlock *Result = nullptr;
+
+  for (BasicBlock &BB : F) {
+    if (not getScopeGraphSuccessors(&BB).empty())
+      continue;
+
+    revng_assert(Result == nullptr,
+                 "the ScopeGraph has more than one exit on entry");
+    Result = &BB;
+  }
+
+  revng_assert(Result != nullptr, "the ScopeGraph has no exit");
+  return Result;
+}

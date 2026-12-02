@@ -98,3 +98,7 @@ getScopeGraphSuccessors(llvm::BasicBlock *N);
 /// Returns the predecessors of a block on the `ScopeGraph`
 llvm::SmallSetVector<llvm::BasicBlock *, 2>
 getScopeGraphPredecessors(llvm::BasicBlock *N);
+
+/// Returns the single exit block of `F` with no `ScopeGraph` successors,
+/// asserting that there must be exactly one.
+llvm::BasicBlock *getSingleScopeGraphExit(llvm::Function &F);
