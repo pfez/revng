@@ -277,6 +277,8 @@ public:
       revng_abort();
 
     if (Other.isSmall()) {
+      if (!isSmall())
+        free(&getLarge());
       Storage = Other.Storage;
     } else {
       if (Other.capacity() > capacity())

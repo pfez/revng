@@ -243,6 +243,20 @@ BOOST_AUTO_TEST_CASE(TestIterator) {
   BOOST_REQUIRE_EQUAL(Results, (std::vector<unsigned>{ 0, 16, 1000 }));
 }
 
+BOOST_AUTO_TEST_CASE(TestCopyAssignmentFromSmall) {
+  // Assigning a small vector to a large one has to release its storage (a leak
+  // would show up under valgrind)
+  LazySmallBitVector A;
+  A.set(500);
+  LazySmallBitVector B;
+  B.set(3);
+  A = B;
+  BOOST_TEST(A.isSmall());
+  BOOST_TEST(A[500] == false);
+  BOOST_TEST(A[3] == true);
+  BOOST_REQUIRE_EQUAL(A, B);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
