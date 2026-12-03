@@ -275,6 +275,9 @@ public:
   bool isZero() const { return requiredBits() == 0; }
 
   LazySmallBitVector &operator=(const LazySmallBitVector &Other) {
+    if (this == &Other)
+      return *this;
+
     if (!(Other.isSmall() || Other.capacity() > 63))
       revng_abort();
 
@@ -293,6 +296,9 @@ public:
   }
 
   LazySmallBitVector &operator=(LazySmallBitVector &&Other) {
+    if (this == &Other)
+      return *this;
+
     if (!isSmall())
       free(&getLarge());
 

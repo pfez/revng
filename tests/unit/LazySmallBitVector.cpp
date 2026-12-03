@@ -270,6 +270,23 @@ BOOST_AUTO_TEST_CASE(TestCopyAssignmentFromSmallerLarge) {
   BOOST_REQUIRE_EQUAL(A, B);
 }
 
+BOOST_AUTO_TEST_CASE(TestSelfAssignment) {
+  for (unsigned Start = 0; Start <= FirstLargeBit; Start += FirstLargeBit) {
+    LazySmallBitVector A;
+    A.set(Start + 1);
+
+    // Go through a reference, to avoid warnings about self-assignment
+    LazySmallBitVector &Alias = A;
+    A = Alias;
+    BOOST_TEST(A[Start + 1] == true);
+    BOOST_TEST(A.requiredBits() == Start + 2);
+
+    A = std::move(Alias);
+    BOOST_TEST(A[Start + 1] == true);
+    BOOST_TEST(A.requiredBits() == Start + 2);
+  }
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
