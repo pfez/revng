@@ -364,6 +364,20 @@ BOOST_AUTO_TEST_CASE(TestShiftByWholeWords) {
   BOOST_TEST(A.requiredBits() == 101U);
 }
 
+BOOST_AUTO_TEST_CASE(TestShiftRightBeyondCapacity) {
+  // The vector is infinite, so shifting right by any amount is fine
+  LazySmallBitVector A;
+  A.set(1);
+  A >>= 100000;
+  BOOST_TEST(A.isZero());
+
+  LazySmallBitVector B;
+  B.set(1);
+  B.set(100);
+  B >>= 100000;
+  BOOST_TEST(B.isZero());
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed

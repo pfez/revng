@@ -513,17 +513,20 @@ public:
   }
 
   LazySmallBitVector &operator>>=(unsigned Amount) {
-    revng_assert(Amount <= capacity());
-
+    // Shifting by the capacity or more leaves no bits
     if (isSmall()) {
-      Storage >>= Amount;
-      Storage |= 1;
+      if (Amount >= MaxSmallSize) {
+        setSmall(0);
+      } else {
+        Storage >>= Amount;
+        Storage |= 1;
+      }
       return *this;
     }
 
     LargeStorage &Large = getLarge();
 
-    if (Amount == Large.capacity()) {
+    if (Amount >= Large.capacity()) {
       Large.zero();
       return *this;
     }
