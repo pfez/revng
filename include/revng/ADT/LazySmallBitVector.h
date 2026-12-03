@@ -5,7 +5,9 @@
 //
 
 #include <algorithm>
+#include <bit>
 #include <climits>
+#include <concepts>
 #include <cstdint>
 #include <cstring>
 #include <limits>
@@ -16,18 +18,10 @@
 
 // TODO: implement shrinking
 
-// TODO: implement using __builtin_clz if available
 /// Returns the minimum amount of bits required to represent \p Value
-template<typename T>
+template<std::unsigned_integral T>
 inline unsigned requiredBits(T Value) {
-  unsigned Result = 0;
-
-  while (Value != 0) {
-    Result++;
-    Value = Value >> 1;
-  }
-
-  return Result;
+  return std::bit_width(Value);
 }
 
 template<typename T, typename A, typename B>
