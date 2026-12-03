@@ -166,7 +166,8 @@ public:
     *this = Other;
   }
 
-  LazySmallBitVector(LazySmallBitVector &&Other) : Storage(Other.Storage) {
+  LazySmallBitVector(LazySmallBitVector &&Other) noexcept :
+    Storage(Other.Storage) {
     Other.Storage = 1;
   }
 
@@ -295,7 +296,7 @@ public:
     return *this;
   }
 
-  LazySmallBitVector &operator=(LazySmallBitVector &&Other) {
+  LazySmallBitVector &operator=(LazySmallBitVector &&Other) noexcept {
     if (this == &Other)
       return *this;
 

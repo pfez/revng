@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
+#include <type_traits>
 #include <vector>
 
 #define BOOST_TEST_MODULE LazySmallBitVector
@@ -285,6 +286,13 @@ BOOST_AUTO_TEST_CASE(TestSelfAssignment) {
     BOOST_TEST(A[Start + 1] == true);
     BOOST_TEST(A.requiredBits() == Start + 2);
   }
+}
+
+BOOST_AUTO_TEST_CASE(TestMoveIsNoexcept) {
+  // Otherwise, containers copy their elements instead of moving them when they
+  // grow
+  static_assert(std::is_nothrow_move_constructible_v<LazySmallBitVector>);
+  static_assert(std::is_nothrow_move_assignable_v<LazySmallBitVector>);
 }
 
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
