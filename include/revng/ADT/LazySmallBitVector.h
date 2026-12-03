@@ -113,6 +113,14 @@ private:
       return 0;
     }
 
+    bool isZero() const {
+      for (unsigned I = 0; I < wordCount(); I++)
+        if (at(I) != 0)
+          return false;
+
+      return true;
+    }
+
     uintptr_t &at(size_t Index) {
       revng_assert(Index < wordCount());
       return Storage[Index];
@@ -291,7 +299,12 @@ public:
     }
   }
 
-  bool isZero() const { return requiredBits() == 0; }
+  bool isZero() const {
+    if (isSmall())
+      return getSmall() == 0;
+    else
+      return getLarge().isZero();
+  }
 
   LazySmallBitVector &operator=(const LazySmallBitVector &Other) {
     if (this == &Other)
@@ -642,11 +655,12 @@ public:
   /// \return 0 if no bits are set after \p StartIndex, the 1-based index of the
   ///         next bit set otherwise
   unsigned findNext(unsigned StartIndex) const {
-    if (StartIndex >= requiredBits())
+    if (StartIndex >= capacity())
       return 0;
 
     if (isSmall()) {
-      return StartIndex + findFirstBit(getSmall() >> StartIndex);
+      uintptr_t Value = getSmall() >> StartIndex;
+      return Value == 0 ? 0 : StartIndex + findFirstBit(Value);
     } else {
       const LargeStorage &Large = getLarge();
       unsigned Index = StartIndex / BitsPerPointer;
