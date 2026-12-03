@@ -242,3 +242,15 @@ BOOST_AUTO_TEST_CASE(TestIterator) {
   std::copy(A.begin(), A.end(), std::back_inserter(Results));
   BOOST_REQUIRE_EQUAL(Results, (std::vector<unsigned>{ 0, 16, 1000 }));
 }
+
+BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
+  // Shifting a large vector right by more than a word leaves its top words
+  // empty, which have to be zeroed
+  LazySmallBitVector A;
+  A.set(1);
+  A.set(100);
+  A >>= FirstLargeBit + 1;
+  BOOST_TEST(A[1] == false);
+  BOOST_TEST(A[100 - FirstLargeBit - 1] == true);
+  BOOST_TEST(A.requiredBits() == 100 - FirstLargeBit);
+}

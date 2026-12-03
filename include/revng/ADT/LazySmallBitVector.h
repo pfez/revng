@@ -129,12 +129,18 @@ private:
       return Storage[Index];
     }
 
+    /// Zeroes \p Count words, starting from the word \p From
     void zero(size_t From, size_t Count) {
       revng_assert(From + Count <= wordCount());
-      memset(&at(From), 0, Count * sizeof(uintptr_t));
+      if (Count != 0)
+        memset(&at(From), 0, Count * sizeof(uintptr_t));
     }
 
-    void zero(size_t From) { zero(From, wordCount()); }
+    /// Zeroes all the words starting from the word \p From
+    void zero(size_t From) {
+      revng_assert(From <= wordCount());
+      zero(From, wordCount() - From);
+    }
 
     void zero() { zero(0); }
 
