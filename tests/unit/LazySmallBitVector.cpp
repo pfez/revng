@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
+#include <random>
+#include <set>
 #include <type_traits>
 #include <vector>
 
@@ -413,4 +415,165 @@ BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   BOOST_TEST(A[1] == false);
   BOOST_TEST(A[100 - FirstLargeBit - 1] == true);
   BOOST_TEST(A.requiredBits() == 100 - FirstLargeBit);
+}
+
+namespace {
+
+/// A trivially correct model of a LazySmallBitVector: the set of its bits
+using Model = std::set<unsigned>;
+
+std::vector<unsigned> bits(const LazySmallBitVector &Vector) {
+  return std::vector<unsigned>(Vector.begin(), Vector.end());
+}
+
+std::vector<unsigned> bits(const Model &Vector) {
+  return std::vector<unsigned>(Vector.begin(), Vector.end());
+}
+
+/// Compares two models as unsigned integers, like LazySmallBitVector does
+bool isLess(const Model &LHS, const Model &RHS) {
+  auto L = LHS.rbegin();
+  auto R = RHS.rbegin();
+  for (; L != LHS.rend() and R != RHS.rend(); ++L, ++R)
+    if (*L != *R)
+      return *L < *R;
+  return L == LHS.rend() and R != RHS.rend();
+}
+
+} // namespace
+
+BOOST_AUTO_TEST_CASE(TestRandomizedAgainstModel) {
+  // A fixed seed, for reproducibility
+  std::mt19937 Random(42);
+  auto Pick = [&Random](unsigned Count) {
+    return std::uniform_int_distribution<unsigned>(0, Count - 1)(Random);
+  };
+
+  // Bits go up to a few words, so that vectors move between the small and the
+  // large representation, and large vectors have different capacities
+  const unsigned Universe = 4 * FirstLargeBit;
+  const unsigned VectorsCount = 4;
+  std::vector<LazySmallBitVector> Vectors(VectorsCount);
+  std::vector<Model> Models(VectorsCount);
+
+  for (unsigned Step = 0; Step < 20000; ++Step) {
+    unsigned Index = Pick(VectorsCount);
+    unsigned OtherIndex = Pick(VectorsCount);
+    LazySmallBitVector &Vector = Vectors[Index];
+    Model &M = Models[Index];
+    const LazySmallBitVector &Other = Vectors[OtherIndex];
+    const Model &OtherM = Models[OtherIndex];
+    unsigned Operation = Pick(13);
+
+    switch (Operation) {
+    case 0: {
+      unsigned Bit = Pick(Universe);
+      Vector.set(Bit);
+      M.insert(Bit);
+    } break;
+
+    case 1: {
+      unsigned Bit = Pick(Universe);
+      Vector.unset(Bit);
+      M.erase(Bit);
+    } break;
+
+    case 2: {
+      unsigned From = Pick(Universe);
+      unsigned Count = Pick(Universe);
+      Vector.zero(From, Count);
+      M.erase(M.lower_bound(From), M.lower_bound(From + Count));
+    } break;
+
+    case 3: {
+      Vector = Other;
+      M = OtherM;
+    } break;
+
+    case 4: {
+      LazySmallBitVector Copy(Other);
+      Model CopyM = OtherM;
+      Vector = std::move(Copy);
+      M = std::move(CopyM);
+      BOOST_REQUIRE(Copy.isZero());
+    } break;
+
+    case 5: {
+      Vector |= Other;
+      M.insert(OtherM.begin(), OtherM.end());
+    } break;
+
+    case 6: {
+      Vector &= Other;
+      Model Result;
+      for (unsigned Bit : M)
+        if (OtherM.contains(Bit))
+          Result.insert(Bit);
+      M = Result;
+    } break;
+
+    case 7: {
+      Vector ^= Other;
+      Model Result;
+      for (unsigned Bit : M)
+        if (not OtherM.contains(Bit))
+          Result.insert(Bit);
+      for (unsigned Bit : OtherM)
+        if (not M.contains(Bit))
+          Result.insert(Bit);
+      M = Result;
+    } break;
+
+    case 8: {
+      Vector.unset(Other);
+      // `Other` can be `Vector` itself
+      Model ToUnset = OtherM;
+      for (unsigned Bit : ToUnset)
+        M.erase(Bit);
+    } break;
+
+    case 9: {
+      // Keep the bits within twice the universe
+      unsigned Highest = M.empty() ? 0 : *M.rbegin();
+      unsigned Amount = Pick(2 * Universe - Highest);
+      Vector <<= Amount;
+      Model Result;
+      for (unsigned Bit : M)
+        Result.insert(Bit + Amount);
+      M = Result;
+    } break;
+
+    case 10: {
+      unsigned Amount = Pick(2 * Universe);
+      Vector >>= Amount;
+      Model Result;
+      for (unsigned Bit : M)
+        if (Bit >= Amount)
+          Result.insert(Bit - Amount);
+      M = Result;
+    } break;
+
+    case 11: {
+      LazySmallBitVector Copy(Vector);
+      BOOST_REQUIRE(bits(Copy) == bits(M));
+    } break;
+
+    case 12: {
+      // Bring the bits back within the universe
+      Vector.zero(Universe, 2 * Universe);
+      M.erase(M.lower_bound(Universe), M.end());
+    } break;
+    }
+
+    BOOST_TEST_INFO("step " << Step << ", operation " << Operation);
+    BOOST_REQUIRE(bits(Vector) == bits(M));
+    unsigned Required = M.empty() ? 0 : *M.rbegin() + 1;
+    BOOST_REQUIRE(Vector.requiredBits() == Required);
+    BOOST_REQUIRE(Vector.isZero() == M.empty());
+    unsigned Probe = Pick(2 * Universe);
+    BOOST_REQUIRE(Vector[Probe] == M.contains(Probe));
+    BOOST_REQUIRE((Vector == Other) == (M == OtherM));
+    BOOST_REQUIRE((Vector < Other) == isLess(M, OtherM));
+    BOOST_REQUIRE((Other < Vector) == isLess(OtherM, M));
+  }
 }
