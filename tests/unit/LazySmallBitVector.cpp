@@ -257,6 +257,19 @@ BOOST_AUTO_TEST_CASE(TestCopyAssignmentFromSmall) {
   BOOST_REQUIRE_EQUAL(A, B);
 }
 
+BOOST_AUTO_TEST_CASE(TestCopyAssignmentFromSmallerLarge) {
+  // Assigning a large vector to a larger one has to clear the bits of the
+  // destination beyond the capacity of the source
+  LazySmallBitVector A;
+  A.set(500);
+  LazySmallBitVector B;
+  B.set(70);
+  A = B;
+  BOOST_TEST(A[500] == false);
+  BOOST_TEST(A[70] == true);
+  BOOST_REQUIRE_EQUAL(A, B);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed

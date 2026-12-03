@@ -146,9 +146,11 @@ private:
 
     void setCapacity(size_t Count) { Capacity = Count; }
 
+    /// Copies the words of \p Other, and zeroes the remaining ones
     LargeStorage &operator=(const LargeStorage &Other) {
       revng_assert(Capacity >= Other.Capacity);
-      memcpy(&at(0), &Other.at(0), Other.Capacity / sizeof(uintptr_t));
+      memcpy(&at(0), &Other.at(0), Other.wordCount() * sizeof(uintptr_t));
+      zero(Other.wordCount());
       return *this;
     }
 
