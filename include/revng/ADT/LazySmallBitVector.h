@@ -211,6 +211,24 @@ public:
     }
   }
 
+  /// Unsets all the bits set in \p Other
+  void unset(const LazySmallBitVector &Other) {
+    if (isSmall()) {
+      uintptr_t OtherValue = Other.isSmall() ? Other.getSmall() :
+                                               Other.getLarge().at(0);
+      setSmall(getSmall() & ~OtherValue);
+    } else if (Other.isSmall()) {
+      LargeStorage &Large = getLarge();
+      Large.at(0) = Large.at(0) & ~Other.getSmall();
+    } else {
+      LargeStorage &Large = getLarge();
+      const LargeStorage &OtherLarge = Other.getLarge();
+      unsigned Max = std::min(Large.wordCount(), OtherLarge.wordCount());
+      for (unsigned I = 0; I < Max; I++)
+        Large.at(I) = Large.at(I) & ~OtherLarge.at(I);
+    }
+  }
+
   void zero(size_t From, size_t Count) {
     // The bits beyond the capacity are already zero
     if (From >= capacity())

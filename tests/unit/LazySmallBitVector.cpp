@@ -378,6 +378,31 @@ BOOST_AUTO_TEST_CASE(TestShiftRightBeyondCapacity) {
   BOOST_TEST(B.isZero());
 }
 
+BOOST_AUTO_TEST_CASE(TestUnsetBits) {
+  // First loop iteration tests the small implementation, the second the large
+  // one
+  for (unsigned Start = 0; Start <= FirstLargeBit; Start += FirstLargeBit) {
+    LazySmallBitVector A;
+    A.set(Start + 0);
+    A.set(Start + 1);
+    A.set(Start + 2);
+
+    LazySmallBitVector B;
+    B.set(Start + 1);
+    B.set(1000);
+
+    A.unset(B);
+    BOOST_TEST(A[Start + 0] == true);
+    BOOST_TEST(A[Start + 1] == false);
+    BOOST_TEST(A[Start + 2] == true);
+    BOOST_TEST(A[1000] == false);
+
+    // Unsetting the bits of a vector from itself
+    A.unset(A);
+    BOOST_TEST(A.isZero());
+  }
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
