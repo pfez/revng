@@ -562,7 +562,7 @@ public:
     if (isSmall()) {
       unsigned NewSize = RequiredBits + Amount;
 
-      if (NewSize <= BitsPerPointer) {
+      if (NewSize <= MaxSmallSize) {
         // We fit where we are
         Storage = Storage & ~1;
         Storage <<= Amount;

@@ -337,6 +337,17 @@ BOOST_AUTO_TEST_CASE(TestZeroBeyondCapacity) {
   BOOST_TEST(B[200] == false);
 }
 
+BOOST_AUTO_TEST_CASE(TestShiftLeftFillingSmall) {
+  // Shifting a small vector left so that it needs exactly one bit more than
+  // the small storage has
+  LazySmallBitVector A;
+  A.set(FirstLargeBit - 2);
+  A <<= 1;
+  BOOST_TEST(A[FirstLargeBit - 2] == false);
+  BOOST_TEST(A[FirstLargeBit - 1] == true);
+  BOOST_TEST(A.requiredBits() == FirstLargeBit);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
