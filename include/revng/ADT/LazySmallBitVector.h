@@ -212,8 +212,10 @@ public:
   }
 
   void zero(size_t From, size_t Count) {
-    if (From >= capacity() || From + Count > capacity())
+    // The bits beyond the capacity are already zero
+    if (From >= capacity())
       return;
+    Count = std::min(Count, capacity() - From);
 
     if (isSmall()) {
       setSmall(getSmall() & ~(((One << Count) - 1) << From));

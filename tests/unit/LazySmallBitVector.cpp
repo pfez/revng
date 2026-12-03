@@ -320,6 +320,23 @@ BOOST_AUTO_TEST_CASE(TestZeroWithinAWord) {
   BOOST_TEST(A[200] == true);
 }
 
+BOOST_AUTO_TEST_CASE(TestZeroBeyondCapacity) {
+  // A range going beyond the capacity, on a small and on a large vector
+  LazySmallBitVector A;
+  A.set(0);
+  A.set(1);
+  A.zero(1, 1000);
+  BOOST_TEST(A[0] == true);
+  BOOST_TEST(A[1] == false);
+
+  LazySmallBitVector B;
+  B.set(5);
+  B.set(200);
+  B.zero(100, 100000);
+  BOOST_TEST(B[5] == true);
+  BOOST_TEST(B[200] == false);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
