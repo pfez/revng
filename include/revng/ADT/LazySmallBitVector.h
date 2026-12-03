@@ -542,10 +542,16 @@ public:
     unsigned Bits = Amount % BitsPerPointer;
     unsigned OtherBits = BitsPerPointer - Bits;
 
+    // The bits a word takes from the next one: none when shifting by whole
+    // words, since shifting a word by its size is undefined
+    auto FromNext = [Bits, OtherBits](uintptr_t Next) -> uintptr_t {
+      return Bits == 0 ? 0 : Next << OtherBits;
+    };
+
     // Shift all the word except the last one
     unsigned I = 0;
     for (; I < Count - 1; I++)
-      Destination(I) = Source(I) >> Bits | (Source(I + 1) << OtherBits);
+      Destination(I) = Source(I) >> Bits | FromNext(Source(I + 1));
 
     Destination(I) = Source(I) >> Bits;
 
@@ -598,8 +604,15 @@ public:
 
     unsigned Bits = Amount % BitsPerPointer;
     unsigned OtherBits = BitsPerPointer - Bits;
+
+    // The bits a word takes from the previous one: none when shifting by whole
+    // words, since shifting a word by its size is undefined
+    auto FromPrevious = [Bits, OtherBits](uintptr_t Previous) -> uintptr_t {
+      return Bits == 0 ? 0 : Previous >> OtherBits;
+    };
+
     for (signed I = NewLarge.wordCount() - 1 - ToSkip; I >= 0 + 1; I--)
-      Destination(I) = (Source(I) << Bits) | (Source(I - 1) >> OtherBits);
+      Destination(I) = (Source(I) << Bits) | FromPrevious(Source(I - 1));
 
     Destination(0) = Source(0) << Bits;
 

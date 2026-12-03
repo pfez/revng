@@ -348,6 +348,22 @@ BOOST_AUTO_TEST_CASE(TestShiftLeftFillingSmall) {
   BOOST_TEST(A.requiredBits() == FirstLargeBit);
 }
 
+BOOST_AUTO_TEST_CASE(TestShiftByWholeWords) {
+  LazySmallBitVector A;
+  A.set(1);
+  A.set(100);
+  A <<= FirstLargeBit;
+  BOOST_TEST(A[1] == false);
+  BOOST_TEST(A[1 + FirstLargeBit] == true);
+  BOOST_TEST(A[100 + FirstLargeBit] == true);
+  BOOST_TEST(A.requiredBits() == 101 + FirstLargeBit);
+
+  A >>= FirstLargeBit;
+  BOOST_TEST(A[1] == true);
+  BOOST_TEST(A[100] == true);
+  BOOST_TEST(A.requiredBits() == 101U);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed
