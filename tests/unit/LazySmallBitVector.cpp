@@ -295,6 +295,31 @@ BOOST_AUTO_TEST_CASE(TestMoveIsNoexcept) {
   static_assert(std::is_nothrow_move_assignable_v<LazySmallBitVector>);
 }
 
+BOOST_AUTO_TEST_CASE(TestZeroWithinAWord) {
+  // A range within a single word of a large vector
+  LazySmallBitVector A;
+  A.set(200);
+  A.set(3);
+  A.set(4);
+  A.set(5);
+  A.zero(3, 2);
+  BOOST_TEST(A[3] == false);
+  BOOST_TEST(A[4] == false);
+  BOOST_TEST(A[5] == true);
+  BOOST_TEST(A[200] == true);
+
+  // A range across words of a large vector
+  A.set(60);
+  A.set(64);
+  A.set(130);
+  A.zero(60, 71);
+  BOOST_TEST(A[5] == true);
+  BOOST_TEST(A[60] == false);
+  BOOST_TEST(A[64] == false);
+  BOOST_TEST(A[130] == false);
+  BOOST_TEST(A[200] == true);
+}
+
 BOOST_AUTO_TEST_CASE(TestShiftRightByMoreThanAWord) {
   // Shifting a large vector right by more than a word leaves its top words
   // empty, which have to be zeroed

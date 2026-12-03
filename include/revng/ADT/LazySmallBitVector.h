@@ -224,10 +224,14 @@ public:
       unsigned Head = BitsPerPointer - (From % BitsPerPointer);
       unsigned HeadComplement = From % BitsPerPointer;
       if (HeadComplement != 0) {
-        uintptr_t Mask = ~(((One << Head) - 1) << HeadComplement);
+        // The range can end within this word
+        size_t HeadCount = std::min<size_t>(Head, Count);
+        uintptr_t Mask = ~(((One << HeadCount) - 1) << HeadComplement);
         Large.at(From / BitsPerPointer) &= Mask;
-        From += Head;
-        Count -= Head;
+        From += HeadCount;
+        Count -= HeadCount;
+        if (Count == 0)
+          return;
         revng_assert(From % BitsPerPointer == 0);
       }
 
